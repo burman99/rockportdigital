@@ -183,7 +183,8 @@
     </div>
     <div class="split">
       <div>
-        <form id="qform" novalidate>
+        <form id="qform" action="https://formspree.io/f/xeagyaob" method="POST" novalidate>
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
           <div class="grp">
             <label for="q-name">Your name<input id="q-name" name="name" autocomplete="name" required></label>
             <label for="q-biz">Business name<input id="q-biz" name="business" autocomplete="organization"></label>
@@ -205,18 +206,18 @@
           <label for="q-site">Current website <small>(if you have one)</small><input id="q-site" name="site" type="url" placeholder="https://"></label>
           <p class="err" id="qerr" role="alert"></p>
           <div><button class="btn btn-navy" type="submit">Request a Quote</button></div>
-          <p class="note">Site preview: this form isn’t connected to an inbox yet, so nothing is sent.</p>
+          <p class="note">Prefer email? Write to <a href="mailto:info@rockportdigital.com">info@rockportdigital.com</a>.</p>
         </form>
         <div class="done" id="qdone" role="status" tabindex="-1">
-          <h3>Your request is ready</h3>
-          <pre id="qsum"></pre>
-          <button class="btn btn-navy" type="button" id="qback">Edit request</button>
+          <h3>Thanks, your request is in</h3>
+          <p id="qsum" style="margin:10px 0 18px;color:var(--soft)"></p>
+          <button class="btn btn-navy" type="button" id="qback">Send another request</button>
         </div>
       </div>
       <div class="next">
         <div><h3>What happens next</h3><p>We review your request, ask any follow-up questions, and send a written quote covering the build, hosting, and maintenance.</p></div>
         <div><h3>No obligation</h3><p>Take your time, compare options, and ask us anything before you decide.</p></div>
-        <div><h3>Already a client?</h3><p>For edits or support on an existing site, send the form with “Maintenance and updates” ticked and we’ll route it to the right person.</p></div>
+        <div><h3>Already a client?</h3><p>For edits or support on an existing site, email us at <a href="mailto:info@rockportdigital.com">info@rockportdigital.com</a>.</p></div>
       </div>
     </div>
   </div>
@@ -226,6 +227,7 @@
 <footer>
   <img src="logo-ivory.png" alt="Rockport Digital — Website Development &amp; Managed Hosting" width="340" height="56">
   <p>We build, host, and maintain websites for small businesses.</p>
+  <p class="fmail" style="margin-top:8px"><a href="mailto:info@rockportdigital.com">info@rockportdigital.com</a></p>
   <nav class="fnav" aria-label="Footer">
     <a href="#services">Services</a><a href="switching.html">Switching agencies</a><a href="#faq">FAQ</a><a href="#quote">Request a Quote</a>
   </nav>
@@ -278,28 +280,46 @@
   const form = document.getElementById('qform');
   const done = document.getElementById('qdone');
   const err = document.getElementById('qerr');
-  form.addEventListener('submit', e => {
+  const sendBtn = form.querySelector('button[type=submit]');
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const d = new FormData(form);
     const name = (d.get('name') || '').trim();
     const email = (d.get('email') || '').trim();
     if (!name) { err.textContent = 'Please add your name.'; form.elements.name.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please add a valid email address.'; form.elements.email.focus(); return; }
+    if (d.get('_gotcha')) return;
     err.textContent = '';
     const needs = d.getAll('need');
-    const lines = [
-      'Name: ' + name,
-      d.get('business') ? 'Business: ' + d.get('business') : '',
-      'Email: ' + email,
-      d.get('phone') ? 'Phone: ' + d.get('phone') : '',
-      'Needs: ' + (needs.length ? needs.join(', ') : 'Not specified'),
-      d.get('site') ? 'Current site: ' + d.get('site') : '',
-      d.get('message') ? '\n' + d.get('message') : ''
-    ].filter(Boolean);
-    document.getElementById('qsum').textContent = lines.join('\n') + '\n\n(Preview only: connect this form to an inbox to receive requests.)';
-    form.style.display = 'none';
-    done.classList.add('show');
-    done.focus();
+    const payload = {
+      name: name,
+      business: (d.get('business') || '').trim(),
+      email: email,
+      phone: (d.get('phone') || '').trim(),
+      services: needs.length ? needs.join(', ') : 'Not specified',
+      current_website: (d.get('site') || '').trim(),
+      _subject: 'New quote request: ' + name + (d.get('business') ? ' (' + d.get('business') + ')' : '')
+    };
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Request failed');
+      document.getElementById('qsum').textContent = 'We’ll review what you need and reply to ' + email + ' with a written quote.';
+      form.reset();
+      form.style.display = 'none';
+      done.classList.add('show');
+      done.focus();
+    } catch (x) {
+      err.textContent = 'Sorry, your request couldn’t be sent. Please try again, or email info@rockportdigital.com.';
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Request a Quote';
+    }
   });
   document.getElementById('qback').addEventListener('click', () => {
     done.classList.remove('show');
