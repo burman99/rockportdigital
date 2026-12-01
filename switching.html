@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switching agencies | Rockport Digital</title>
+<meta name="description" content="Switch your website from another agency to Rockport Digital without losing your domain, email, or site.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="index.html" aria-label="Rockport Digital home">
+      <img class="sm navy-only" src="mark-navy.png" alt="" width="33" height="38">
+      <img class="sm ivory-only" src="mark-ivory.png" alt="" width="33" height="38">
+      <b class="sm">Rockport Digital</b>
+      <img class="lg navy-only" src="logo-navy.png" alt="" width="304" height="50">
+      <img class="lg ivory-only" src="logo-ivory.png" alt="" width="304" height="50">
+    </a>
+    <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="mainNav"><i></i>Menu</button>
+    <nav id="mainNav" aria-label="Main">
+      <a href="index.html#services">Services</a>
+      <a href="switching.html" aria-current="page">Switching agencies</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="navcta" href="index.html#quote">Request a Quote</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="page-hero">
+  <div class="wrap">
+  <a class="back" href="index.html">← Back to home</a>
+  <h1>Stuck with another agency? We’ll take it from here.</h1>
+  <p class="lede">Even if another agency built and hosts your website, we can take it over. You authorize us to coordinate the handoff, and we keep your domain, email, and site running the whole way through.</p>
+  </div>
+</section>
+
+<section class="band switch" aria-label="How the handoff works">
+  <div class="wrap">
+    <ol class="move">
+      <li><h3>Check your agreement</h3><p>We help you confirm the cancellation notice period, any exit fees, and what the agency agreed to hand over. Exportable sites, proprietary platforms, and licensed themes can each come with different terms.</p></li>
+      <li><h3>Secure your domain</h3><p>If you already control your domain or DNS, you give us access. If the agency controls it, we ask them to move it into an account you own. You keep the same domain either way.</p></li>
+      <li><h3>Move it or rebuild it</h3><p>With a usable export, we restore your files, database, and media on our hosting and test everything. If the platform can’t be moved, we quote a rebuild using the content and branding you have the rights to reuse.</p></li>
+      <li><h3>Switch over, then cancel</h3><p>Your old site stays live while we work in private. On launch day we point your domain to us, keep your email working, and test the site and forms. Then you end the old service on your notice period.</p></li>
+    </ol>
+    <div class="split sw-grid">
+      <div>
+        <h3 class="sw-sub">Whatever your site runs on</h3>
+        <table class="plat stack">
+          <thead><tr><th>Your current site</th><th>How we take it over</th></tr></thead>
+          <tbody>
+            <tr><td>WordPress</td><td>You invite us as an admin and share hosting access if needed. We back up the site, make changes on a staging copy, then publish.</td></tr>
+            <tr><td>Wix, Squarespace, or Shopify</td><td>You invite us as a collaborator, and we make fixes inside your existing account.</td></tr>
+            <tr><td>A custom-coded site</td><td>We get access to the source code and hosting, and confirm you have the rights to use and modify the code.</td></tr>
+            <tr><td>An old site nobody can access</td><td>With your approval, we rebuild it using the copy, photos, and branding you have rights to use, then point your domain to it once access is restored.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3 class="sw-sub">The email to send your current agency</h3>
+        <div class="mail">
+          <p class="mail-meta">Copy us in when you send it.</p>
+          <p id="mailText">Hi [Agency], we’re moving our website management and hosting to Rockport Digital, and we authorize them to coordinate the handoff. Could you confirm who manages our domain and DNS, what website files or exports are available, and any notice period or fees that apply? If you manage the domain, please let us know how to move it into an account we control. Please keep the site live while we coordinate the launch date.</p>
+          <button class="btn btn-navy" type="button" id="copyMail">Copy email</button>
+          <span class="copied" id="copied" role="status"></span>
+        </div>
+        <p class="note sw-note">Once we see what your agency can provide, we’ll quote it as a migration or a rebuild, with the handoff as step one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band endcta" aria-labelledby="end-h">
+  <div class="wrap">
+    <h2 id="end-h">Ready to switch?</h2>
+    <p class="lede">Tell us where your site is today and we’ll plan the handoff, then quote it as a migration or a rebuild.</p>
+    <a class="btn" href="index.html#quote">Request a Quote</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <img src="logo-ivory.png" alt="Rockport Digital — Website Development &amp; Managed Hosting" width="340" height="56">
+  <p>We build, host, and maintain websites for small businesses.</p>
+  <nav class="fnav" aria-label="Footer">
+    <a href="index.html#services">Services</a><a href="switching.html">Switching agencies</a><a href="index.html#faq">FAQ</a><a href="index.html#quote">Request a Quote</a>
+  </nav>
+  <div class="copy"><span>© <span id="yr">2026</span> Rockport Digital</span><span>Website Development &amp; Managed Hosting</span></div>
+</footer>
+
+<script>
+{
+  const btn = document.getElementById('menuBtn');
+  const nav = document.getElementById('mainNav');
+  btn.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  const mq = matchMedia('(min-width:900px)');
+  mq.addEventListener('change', () => { if (mq.matches) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
+
+  const cb = document.getElementById('copyMail');
+  const cmsg = document.getElementById('copied');
+  cb.addEventListener('click', async () => {
+    const t = document.getElementById('mailText').textContent;
+    try { await navigator.clipboard.writeText(t); cmsg.textContent = 'Copied'; }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('mailText'));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      cmsg.textContent = 'Selected, press Ctrl+C or Cmd+C to copy';
+    }
+    setTimeout(() => { cmsg.textContent = ''; }, 4000);
+  });
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+}
+</script>
+</body>
+</html>
